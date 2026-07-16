@@ -71,6 +71,31 @@ describe("registerDashCommand", () => {
       expect(client.views.open).not.toHaveBeenCalled();
     });
 
+    it("logs and swallows a failure to respond to `/dash close`", async () => {
+      const ack = vi.fn();
+      const respond = vi.fn().mockRejectedValueOnce(new Error("expired response_url"));
+      const logger = createMockLogger();
+
+      await app.handlers["command:/dash"]({
+        ack,
+        body: {
+          trigger_id: "T123",
+          text: "close",
+          user_id: "UCMD",
+          channel_id: "C_CMD",
+          channel_name: `${CHANNEL_PREFIX}standup`,
+        },
+        client: createMockClient(),
+        respond,
+        logger,
+      });
+
+      expect(logger.error).toHaveBeenCalledWith(
+        "Failed to respond to /dash close:",
+        expect.any(Error),
+      );
+    });
+
     it("refuses `/dash close` outside a dash channel", async () => {
       const ack = vi.fn();
       const respond = vi.fn();

@@ -25,15 +25,20 @@ export function registerDashCommand(app: App): void {
     // `/dash close` re-posts the close button for channels whose pinned
     // welcome message is missing, so they can still be archived from Dash.
     if ((body.text ?? "").trim().toLowerCase() === CLOSE_SUBCOMMAND) {
-      if (!body.channel_name?.startsWith(CHANNEL_PREFIX)) {
-        await respond({ response_type: "ephemeral", text: ERR_CLOSE_NOT_DASH });
-        return;
+      const isDashChannel = body.channel_name?.startsWith(CHANNEL_PREFIX);
+      try {
+        await respond(
+          isDashChannel
+            ? {
+                response_type: "ephemeral",
+                text: CLOSE_FALLBACK_TEXT,
+                blocks: closeFallbackBlocks(),
+              }
+            : { response_type: "ephemeral", text: ERR_CLOSE_NOT_DASH },
+        );
+      } catch (error) {
+        logger.error("Failed to respond to /dash close:", error);
       }
-      await respond({
-        response_type: "ephemeral",
-        text: CLOSE_FALLBACK_TEXT,
-        blocks: closeFallbackBlocks(),
-      });
       return;
     }
 
