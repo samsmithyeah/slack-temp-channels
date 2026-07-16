@@ -19,7 +19,7 @@
         "command": "/dash",
         "url": "https://slack-temp-channels-275356314049.europe-west2.run.app/slack/events",
         "description": "Create a temporary channel",
-        "usage_hint": "[@user1 @user2 ...]",
+        "usage_hint": "[@user1 @user2 ...] | close",
         "should_escape": false
       }
     ]

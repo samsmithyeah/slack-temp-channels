@@ -56,6 +56,7 @@ Type `/dash` in any Slack channel.
 ## Usage
 
 - **`/dash`** — Opens a modal to create a temporary channel
+- **`/dash close`** — Posts the Close Channel button, for dash channels missing their pinned welcome message
 - **App Home** — Visit the Dash app's Home tab for a description and a create button
 - **Close Channel** — Archives the channel
 - **Broadcast & Close** — Post a summary to another channel, then archive

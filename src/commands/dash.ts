@@ -2,16 +2,40 @@ import type { App } from "@slack/bolt";
 import {
   CHANNEL_PREFIX,
   CHANNEL_PURPOSE,
+  CLOSE_FALLBACK_TEXT,
+  CLOSE_SUBCOMMAND,
   CREATOR_MSG_TEXT,
   ERR_CHANNEL_SETUP,
+  ERR_CLOSE_NOT_DASH,
   ORIGIN_MSG_TEXT,
 } from "../constants";
 import { createChannelModal } from "../modals/create";
-import { getSlackErrorCode, parseUserIds, slugify, welcomeBlocks } from "../utils";
+import {
+  closeFallbackBlocks,
+  getSlackErrorCode,
+  parseUserIds,
+  slugify,
+  welcomeBlocks,
+} from "../utils";
 
 export function registerDashCommand(app: App): void {
-  app.command("/dash", async ({ ack, body, client, logger }) => {
+  app.command("/dash", async ({ ack, body, client, logger, respond }) => {
     await ack();
+
+    // `/dash close` re-posts the close button for channels whose pinned
+    // welcome message is missing, so they can still be archived from Dash.
+    if ((body.text ?? "").trim().toLowerCase() === CLOSE_SUBCOMMAND) {
+      if (!body.channel_name?.startsWith(CHANNEL_PREFIX)) {
+        await respond({ response_type: "ephemeral", text: ERR_CLOSE_NOT_DASH });
+        return;
+      }
+      await respond({
+        response_type: "ephemeral",
+        text: CLOSE_FALLBACK_TEXT,
+        blocks: closeFallbackBlocks(),
+      });
+      return;
+    }
 
     const preselectedUserIds = [...new Set([body.user_id, ...parseUserIds(body.text ?? "")])];
 

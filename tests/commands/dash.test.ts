@@ -5,6 +5,7 @@ import {
   CHANNEL_PREFIX,
   CHANNEL_PURPOSE,
   ERR_CHANNEL_SETUP,
+  ERR_CLOSE_NOT_DASH,
   ORIGIN_MSG_TEXT,
 } from "../../src/constants";
 import { findInputBlock } from "../helpers/blocks";
@@ -38,6 +39,85 @@ describe("registerDashCommand", () => {
       expect(client.views.open).toHaveBeenCalledWith(
         expect.objectContaining({ trigger_id: "T123" }),
       );
+    });
+
+    it("posts the close button ephemerally for `/dash close` in a dash channel", async () => {
+      const ack = vi.fn();
+      const respond = vi.fn();
+      const client = createMockClient();
+
+      await app.handlers["command:/dash"]({
+        ack,
+        body: {
+          trigger_id: "T123",
+          text: "close",
+          user_id: "UCMD",
+          channel_id: "C_CMD",
+          channel_name: `${CHANNEL_PREFIX}standup`,
+        },
+        client,
+        respond,
+        logger: createMockLogger(),
+      });
+
+      const arg = respond.mock.calls[0][0] as {
+        response_type: string;
+        blocks: Array<{ type: string; elements?: Array<{ action_id?: string }> }>;
+      };
+      expect(arg.response_type).toBe("ephemeral");
+      expect(arg.blocks.find((b) => b.type === "actions")?.elements?.[0]?.action_id).toBe(
+        "close_channel",
+      );
+      expect(client.views.open).not.toHaveBeenCalled();
+    });
+
+    it("refuses `/dash close` outside a dash channel", async () => {
+      const ack = vi.fn();
+      const respond = vi.fn();
+      const client = createMockClient();
+
+      await app.handlers["command:/dash"]({
+        ack,
+        body: {
+          trigger_id: "T123",
+          text: "close",
+          user_id: "UCMD",
+          channel_id: "C_CMD",
+          channel_name: "general",
+        },
+        client,
+        respond,
+        logger: createMockLogger(),
+      });
+
+      expect(respond).toHaveBeenCalledWith({
+        response_type: "ephemeral",
+        text: ERR_CLOSE_NOT_DASH,
+      });
+      expect(client.views.open).not.toHaveBeenCalled();
+    });
+
+    it("opens the create modal for text that is not the close subcommand", async () => {
+      const ack = vi.fn();
+      const respond = vi.fn();
+      const client = createMockClient();
+
+      await app.handlers["command:/dash"]({
+        ack,
+        body: {
+          trigger_id: "T123",
+          text: "closing thoughts",
+          user_id: "UCMD",
+          channel_id: "C_CMD",
+          channel_name: `${CHANNEL_PREFIX}standup`,
+        },
+        client,
+        respond,
+        logger: createMockLogger(),
+      });
+
+      expect(respond).not.toHaveBeenCalled();
+      expect(client.views.open).toHaveBeenCalled();
     });
 
     it("passes channel_id as private_metadata on the modal", async () => {

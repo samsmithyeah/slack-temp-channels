@@ -1,6 +1,7 @@
-import type { KnownBlock } from "@slack/types";
+import type { Button, KnownBlock } from "@slack/types";
 import type { WebClient } from "@slack/web-api";
 import {
+  CLOSE_FALLBACK_TEXT,
   CREATOR_MSG_TEXT,
   LABEL_AGENT_TASK,
   LABEL_BROADCAST_CLOSE,
@@ -48,6 +49,37 @@ export function slugify(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
+function closeButton(): Button {
+  return {
+    type: "button",
+    text: { type: "plain_text", text: LABEL_CLOSE },
+    style: "danger",
+    action_id: "close_channel",
+    confirm: {
+      title: { type: "plain_text", text: "Close this channel?" },
+      text: {
+        type: "mrkdwn",
+        text: "This will archive the channel. This action cannot be undone.",
+      },
+      confirm: { type: "plain_text", text: "Close it" },
+      deny: { type: "plain_text", text: "Cancel" },
+    },
+  };
+}
+
+export function closeFallbackBlocks(): KnownBlock[] {
+  return [
+    {
+      type: "section",
+      text: { type: "mrkdwn", text: CLOSE_FALLBACK_TEXT },
+    },
+    {
+      type: "actions",
+      elements: [closeButton()],
+    },
+  ];
+}
+
 export function welcomeBlocks(
   creatorId: string,
   purpose: string | undefined,
@@ -76,21 +108,7 @@ export function welcomeBlocks(
     {
       type: "actions",
       elements: [
-        {
-          type: "button",
-          text: { type: "plain_text", text: LABEL_CLOSE },
-          style: "danger",
-          action_id: "close_channel",
-          confirm: {
-            title: { type: "plain_text", text: "Close this channel?" },
-            text: {
-              type: "mrkdwn",
-              text: "This will archive the channel. This action cannot be undone.",
-            },
-            confirm: { type: "plain_text", text: "Close it" },
-            deny: { type: "plain_text", text: "Cancel" },
-          },
-        },
+        closeButton(),
         {
           type: "button",
           text: { type: "plain_text", text: LABEL_BROADCAST_CLOSE },
