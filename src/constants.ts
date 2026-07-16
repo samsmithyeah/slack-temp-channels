@@ -22,8 +22,15 @@ export const CREATOR_MSG_TEXT = "created this temporary channel";
 // Origin channel notification
 export const ORIGIN_MSG_TEXT = "New dash channel created";
 
+// `/dash close` fallback
+export const CLOSE_SUBCOMMAND = "close";
+export const CLOSE_FALLBACK_TEXT =
+  "Use the button below to close this channel. Only you can see this message.";
+
 // Error messages
 export const ERR_ARCHIVE_PERMISSION =
   "I don't have permission to archive this channel. A workspace admin will need to archive it manually.";
 export const ERR_CHANNEL_SETUP =
   "There was an issue setting up this channel fully. Some users may need to be invited manually.";
+export const ERR_CLOSE_NOT_DASH =
+  "`/dash close` only works in channels created by Dash. To archive this channel, use the channel name → Settings → Archive channel.";
